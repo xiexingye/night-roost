@@ -1,0 +1,40 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?generate a random ADMIN_PASSWORD in .env}"
+      PUBLIC_ORIGIN: "https://${SITE_DOMAIN:?set SITE_DOMAIN in .env}"
+      SITE_ACCESS: "${SITE_ACCESS:-private}"
+      DASHSCOPE_API_KEY: "${DASHSCOPE_API_KEY:-}"
+      DASHSCOPE_BASE_URL: "${DASHSCOPE_BASE_URL:-}"
+      DASHSCOPE_MODEL: "${DASHSCOPE_MODEL:-}"
+      TRUST_PROXY: "1"
+    volumes:
+      - night_roost_data:/app/state
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 4s
+      retries: 3
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: "${SITE_DOMAIN:?set SITE_DOMAIN in .env}"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  night_roost_data:
+  caddy_data:
+  caddy_config:

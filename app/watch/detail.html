@@ -1,0 +1,25 @@
+      <a id="back-to-catalog" class="back-link" href="/#browse">返回声音目录</a>
+      <article class="episode" aria-labelledby="episode-title">
+        <p class="section-label"><span class="now-dot" aria-hidden="true"></span>当前作品</p>
+        <div class="episode-heading">
+          <div><h1 id="episode-title">正在打开作品…</h1><p id="episode-details"></p><p id="entry-note" class="playback-note" hidden></p></div>
+          <div class="episode-actions" id="episode-actions" hidden>
+            <button class="button" type="button" id="save-current" hidden>收录此视频</button>
+            <button class="button" type="button" id="edit-entry" hidden>编辑收录</button>
+            <button class="button" type="button" id="favorite" aria-pressed="false">收藏</button>
+            <button class="button share" type="button" id="share">复制分享链接</button>
+          </div>
+        </div>
+        <div id="episode-player-content" hidden>
+          <div id="player" class="player"></div>
+          <div class="player-footer">
+            <p id="attribution"></p>
+            <div class="player-actions">
+              <button class="text-button" id="unload" type="button" hidden>关闭播放器</button>
+              <a id="source" target="_blank" rel="noopener noreferrer">在原平台观看</a>
+            </div>
+          </div>
+          <p class="playback-note" id="playback-note" hidden>播放器由原平台提供。遇到登录、付费或站外播放限制时，请在原平台观看。</p>
+          <p class="playback-note" id="favorite-error" role="alert" hidden>当前浏览器无法保存收藏，请检查浏览器的存储设置。</p>
+        </div>
+      </article>

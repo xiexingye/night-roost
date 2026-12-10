@@ -1,0 +1,56 @@
+    <section class="daily" aria-labelledby="daily-title">
+      <div class="daily-heading">
+        <div><p id="daily-date" class="section-label"></p><h1 id="daily-title">每日推荐</h1></div>
+        <div class="daily-actions" aria-label="轮播控制">
+          <span id="daily-position" class="result-count" aria-hidden="true"></span>
+          <button class="text-button" type="button" id="daily-auto">暂停轮播</button>
+        </div>
+      </div>
+      <div id="daily-cards" class="daily-cards" aria-label="每日推荐作品"></div>
+    </section>
+    <section class="preference" aria-labelledby="preference-title">
+      <h2 id="preference-title">想听什么？</h2>
+      <form id="preference-form" class="preference-form">
+        <label class="visually-hidden" for="preference-query">声音偏好</label>
+        <input id="preference-query" name="query" placeholder="例如：20 分钟以内的键盘声，不要人声" maxlength="180" required>
+        <button class="button owner-action" type="submit">找声音</button>
+      </form>
+      <div id="preference-results" class="preference-results" aria-live="polite" hidden></div>
+    </section>
+      <section class="browse" id="browse" aria-labelledby="browse-title">
+        <div class="browse-header">
+          <h2 id="browse-title">声音目录</h2>
+          <div class="directory-actions">
+            <span id="result-count" class="result-count"></span>
+            <button class="button" type="button" id="next-catalog-batch" aria-controls="catalog" hidden>换一批</button>
+            <button class="button owner-action" type="button" id="new-entry" hidden>新建收录</button>
+          </div>
+        </div>
+        <div class="catalog-tabs" aria-label="目录与榜单">
+          <button class="filter" type="button" data-catalog-view="all" aria-pressed="true">全部作品</button>
+          <button class="filter" type="button" data-catalog-view="collection" aria-pressed="false" hidden>精选收录</button>
+          <button class="filter" type="button" data-catalog-view="week" aria-pressed="false">周榜</button>
+          <button class="filter" type="button" data-catalog-view="month" aria-pressed="false">月榜</button>
+        </div>
+        <p id="ranking-note" class="play-count-note" hidden></p>
+        <label class="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="search" type="search" placeholder="关键词、声音或创作者" aria-label="搜索关键词、声音或创作者">
+        </label>
+        <div id="filters" class="filters" aria-label="声音类型"></div>
+        <div id="platform-options" class="platform-filter"><label for="platform-filter">平台</label><select id="platform-filter"><option value="all">全部平台</option><option value="bilibili">B 站</option><option value="youtube">YouTube</option></select></div>
+        <label class="favorites-filter"><input type="checkbox" id="favorites-only"> 仅看本机收藏</label>
+        <div class="browse-options" id="browse-options">
+          <label class="sort"><span class="visually-hidden">站内排序</span><select id="sort" aria-describedby="views-note">
+            <option value="recent" selected>站内 · 最新收录</option>
+            <option value="popular">B 站公开播放量</option>
+            <option value="original">站内 · 收录顺序</option>
+          </select></label>
+          <div class="source-search">
+            <a id="platform-search" href="https://search.bilibili.com/video?keyword=ASMR&amp;order=click" target="_blank" rel="noopener noreferrer">搜 B 站</a>
+            <a id="youtube-search" href="https://www.youtube.com/results?search_query=ASMR" target="_blank" rel="noopener noreferrer">搜 YouTube</a>
+          </div>
+        </div>
+        <div id="catalog" class="catalog"></div>
+        <p class="play-count-note" id="views-note">B 站播放量为收录时的快照。</p>
+      </section>

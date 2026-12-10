@@ -1,0 +1,13 @@
+{
+  "name": "night-roost-selfhost",
+  "version": "1.16.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.0.0 <25" },
+  "scripts": {
+    "build": "esbuild vps/server.ts --bundle --platform=node --target=node24 --format=esm --loader:.html=text --outfile=dist/server.mjs --legal-comments=eof",
+    "start": "node --env-file-if-exists=.env dist/server.mjs"
+  },
+  "dependencies": { "drizzle-orm": "0.45.2", "zod": "3.25.76" },
+  "devDependencies": { "esbuild": "0.28.0" }
+}

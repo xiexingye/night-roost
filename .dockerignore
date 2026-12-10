@@ -1,0 +1,8 @@
+.env*
+.dev.vars*
+.git
+node_modules
+dist
+data
+*.sqlite
+*.sqlite-*

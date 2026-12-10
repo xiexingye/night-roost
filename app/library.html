@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131815">
+  <meta name="description" content="夜栖是一个 ASMR 收藏馆。按触发音找作品，用原平台播放器听键盘、雨声和轻语。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://i0.hdslb.com https://i1.hdslb.com https://i2.hdslb.com https://i.ytimg.com; frame-src https://player.bilibili.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>夜栖</title>
+  <link rel="stylesheet" href="/style.css?v=14">
+  <script defer src="/catalog.js?v=17"></script>
+  <script defer src="/app.js?v=17"></script>
+  <script defer src="/discovery.js?v=17"></script>
+</head>
+<body data-page="PAGE_MODE">
+  <header class="topbar">
+    <div class="wrap top-inner">
+      <a class="brand" href="/"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>夜栖</a>
+      <nav class="nav" aria-label="主导航">
+        <a class="nav-link" id="discover-nav" href="/#browse">发现声音</a>
+        <a class="nav-link" id="favorites-nav" href="/?favorites=1#browse">我的收藏</a>
+        <a class="nav-link" id="rankings-nav" href="/?view=week#browse">排行榜</a>
+      </nav>
+      <button class="button header-action" type="button" id="open-import"><span class="plus" aria-hidden="true"></span>粘贴视频链接</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <!-- PAGE_CONTENT -->
+    <p class="playback-note collection-status" id="collection-status" role="status" hidden></p>
+    <p class="credits">作品和原始封面来自创作者发布的平台。原站封面不可用时显示示意图。</p>
+    <p id="status" class="visually-hidden" role="status"></p>
+    <dialog id="share-dialog" aria-labelledby="share-title">
+      <div class="dialog-heading"><h2 id="share-title">分享这条声音</h2><form method="dialog"><button class="button" aria-label="关闭分享窗口">关闭</button></form></div>
+      <input id="manual-link" type="text" aria-label="当前声音链接" readonly>
+    </dialog>
+    <dialog id="import-dialog" aria-labelledby="import-title">
+      <div class="dialog-heading"><h2 id="import-title">用官方播放器打开视频</h2><button class="button" id="close-import" type="button">关闭</button></div>
+      <form id="import-form">
+        <label class="import-label" for="import-input">视频完整链接或 BV 号</label>
+        <input id="import-input" type="text" inputmode="url" required placeholder="https://www.bilibili.com/video/BV…" autocomplete="off" aria-describedby="import-hint import-error">
+        <p id="import-hint">支持 B 站和 YouTube，打开后可以收藏到当前浏览器。</p>
+        <label class="import-label" for="import-name">收藏名称（选填）</label>
+        <input id="import-name" type="text" maxlength="120" autocomplete="off">
+        <p id="import-error" role="alert" hidden></p>
+        <button class="button" type="submit">打开视频</button>
+      </form>
+    </dialog>
+    <dialog id="entry-dialog" aria-labelledby="entry-heading">
+      <div class="dialog-heading"><h2 id="entry-heading">新建收录</h2><button class="button" id="close-entry" type="button">关闭</button></div>
+      <form class="entry-form" id="entry-form">
+        <label class="full-field">视频地址或 BV 号<input name="url" type="text" inputmode="url" required autocomplete="off"></label>
+        <div id="metadata-controls" class="full-field metadata-controls"><button class="button" type="button" id="load-metadata">读取公开信息</button><p id="metadata-status" role="status"></p></div>
+        <label class="full-field">标题<input name="title" required maxlength="120"></label>
+        <label>创作者<input name="creator" maxlength="80"></label>
+        <label>分类<input name="category" maxlength="30" list="entry-categories"></label>
+        <datalist id="entry-categories"></datalist>
+        <fieldset class="full-field entry-taxonomy"><legend>夜栖标签</legend><div id="entry-tags"></div></fieldset>
+        <label>时长<input name="duration" placeholder="例如 23:56" maxlength="10"></label>
+        <label>原站访问<select name="access"><option value="unknown">待确认</option><option value="free">免费</option><option value="preview">可试看</option><option value="paid">付费</option></select></label>
+        <label>可见性<select name="visibility"><option value="private">私有 · 仅管理员</option><option value="public">公开 · 站点访客</option></select></label>
+        <label class="full-field">私人备注<textarea name="notes" rows="3" maxlength="1000"></textarea></label>
+        <p class="full-field form-error" id="entry-error" role="alert" hidden></p>
+        <div class="full-field form-actions"><button type="submit" class="button owner-action" id="save-entry">保存收录</button><button type="button" class="button remove-entry" id="remove-entry" hidden>移除收录</button></div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>
