@@ -6,3 +6,8 @@ dist
 data
 *.sqlite
 *.sqlite-*
+
+target
+.idea
+state
+*.log

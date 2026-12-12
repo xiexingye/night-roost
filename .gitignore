@@ -6,3 +6,9 @@ dist/
 data/
 *.sqlite
 *.sqlite-*
+
+target/
+.idea/
+*.iml
+state/
+*.log

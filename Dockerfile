@@ -1,22 +1,19 @@
-FROM node:24-bookworm-slim AS build
+FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
-COPY app app
-COPY db db
-COPY lib lib
-COPY vps vps
-RUN npm run build
-
-FROM node:24-bookworm-slim
-WORKDIR /app
-RUN install -d -m 700 -o node -g node /app/state/data
-COPY --from=build /app/dist/server.mjs dist/server.mjs
+COPY pom.xml .
+COPY src src
 COPY public public
+COPY app app
+COPY lib/catalog.json lib/catalog.json
 COPY drizzle drizzle
-COPY licenses licenses
-COPY vps/backup.mjs vps/backup.mjs
-USER node
-ENV HOST=0.0.0.0 NODE_ENV=production DATABASE_PATH=/app/state/data/night-roost.sqlite
+RUN mvn -B -ntp package
+
+FROM eclipse-temurin:21-jre-jammy
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
+    && install -d -m 700 -o 1000 -g 1000 /app/state/data
+COPY --from=build /app/target/night-roost.jar /app/night-roost.jar
+USER 1000:1000
+ENV HOST=0.0.0.0 DATABASE_PATH=/app/state/data/night-roost.sqlite
 EXPOSE 3000
-CMD ["node", "dist/server.mjs"]
+ENTRYPOINT ["java", "-jar", "/app/night-roost.jar"]

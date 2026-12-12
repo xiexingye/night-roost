@@ -1,60 +1,58 @@
-# 夜栖 v16 自部署说明
+# 夜栖 Java 版部署和数据迁移
 
-夜栖可在 Linux 云服务器运行。应用使用 Node.js 24 和 SQLite，Caddy 负责 HTTPS。代码包含声音目录、每日轮播和千问推荐接入，首次启动时片库为空。
+## 从 v16 升级
 
-## 第一次部署
+1. 先在旧版备份 SQLite、外部片单和环境配置。管理员新增的片库及榜单存在 SQLite，预置作品在 `lib/catalog.json`。收藏仍属于浏览器原域名，换域名或端口不会自动迁移。
+2. 用数据库副本试跑。保持原 SQLite 文件路径或设置 DATABASE_PATH。若原片单非空，将它放在受保护的外部目录，通过 CATALOG_PATH 指向该文件。它是公开片单，任何能浏览站点的用户均能读取，切勿放入私有备注。
+3. 保留原 Compose 项目名、原数据卷和域名。切换前停止旧后端写入。不要同时运行两个版本操作同一个数据库。Java 在启动时复用 schema_migrations 和 v16 两份 SQL 文件，不会重新导入预置片单。
+4. 核查登录、私有收录、推荐和周月榜。需要回退到 SQLite 版 Node 时停止 Java，使用 `docker compose -f compose.node.yaml up -d --build`。旧版镜像读取构建时的 lib/catalog.json，不识别 CATALOG_PATH，须另外保留原镜像或原片单。MySQL 切换后的新写入不会同步回 SQLite。
 
-1. 准备装有 Docker Engine 和 Docker Compose 插件的 Linux 云服务器。给域名添加指向服务器公网 IP 的 DNS 记录，放行入站 TCP 80 和 443。检查域名没有指向其他地址的旧 AAAA 记录。[Docker Compose 安装文档](https://docs.docker.com/compose/install/linux/) · [Caddy HTTPS 文档](https://caddyserver.com/docs/automatic-https)
-2. 将仓库代码放到服务器。进入包含 `compose.yaml` 的项目目录，运行以下命令创建配置。
+## 通过 Docker Compose 部署
 
-   ```bash
-   (umask 077 && cp -n .env.example .env)
-   openssl rand -hex 32
-   nano .env
-   ```
+在 Linux 服务器安装 Docker Engine 与 Compose 插件，将域名指向服务器，开放 80 和 443 端口。根目录执行：
 
-   将 `SITE_DOMAIN` 改成你自己的域名，只填域名。把刚生成的随机密码填进 `ADMIN_PASSWORD`，密码需要 32–128 个字符。默认 `SITE_ACCESS=private`，所有访问者需要管理员密码才能浏览。希望别人免登录浏览时，把它设成 `public`。公开模式下，后台操作和私有收录仍要求管理员登录。
-3. 启动服务并查看状态。
-
-   ```bash
-   docker compose up -d --build
-   docker compose ps
-   ```
-
-4. 在浏览器打开 `https://你的域名`。管理入口是 `https://你的域名/admin`，输入环境配置里的管理员密码即可管理收录。遇到启动或证书问题时，可用 `docker compose logs --tail=100 app proxy` 查看两项服务的日志。
-
-## 数据与备份
-
-- 首次启动会创建空 SQLite 数据库。管理员可登录后台添加自己的收录。切换域名后，原浏览器收藏也不会自动迁移。
-- SQLite 保存在 Compose 的 `night_roost_data` 数据卷，文件位于卷内的 `data/night-roost.sqlite`。常规更新可以用 `docker compose up -d --build` 启动新版。删除数据卷会移除收录和榜单记录。
-- 可以在服务运行时生成 SQLite 一致性备份。以下命令里的时间戳会为每次备份生成不同的文件名。
-
-  ```bash
-  backup_name="night-roost-$(date -u +%Y%m%d-%H%M%S).sqlite"
-  docker compose exec -T app node vps/backup.mjs "/tmp/$backup_name"
-  docker compose cp "app:/tmp/$backup_name" "./$backup_name"
-  chmod 600 "./$backup_name"
-  ```
-
-  备份包含私人备注和私有收录，请妥善保存。需要恢复时，先停止应用，备份当前数据库，再用备份替换数据卷中的 `night-roost.sqlite`。替换时应同时移开旧数据库对应的 `-wal` 和 `-shm` 文件，确保替换后的文件归容器的 `node` 用户读写，最后重新启动应用。
-
-## 在电脑上试跑或修改代码
-
-在 Windows PowerShell 中进入项目目录，依次执行下列命令。密码生成命令会打印一串随机密码。把它填到记事本打开的 `.env` 的 `ADMIN_PASSWORD=` 后面，保存后启动服务。
-
-```powershell
-if (-not (Test-Path -LiteralPath '.env')) { Copy-Item -LiteralPath '.env.example' -Destination '.env' }
-node -p "require('node:crypto').randomBytes(32).toString('hex')"
-notepad .env
-npm ci
-npm run build
-npm start
+```bash
+(umask 077 && cp -n .env.example .env)
+openssl rand -hex 32
 ```
 
-打开 `http://127.0.0.1:3000/admin`，输入你刚设的密码。修改服务端源码后需要重新执行 `npm run build`。前端资源在 `public/`。网站通过 B 站和 YouTube 官方播放器播放。原站接口暂时不可用时，可以手动补录标题和标签。
+编辑 .env，设置 SITE_DOMAIN 为纯域名，ADMIN_PASSWORD 为随机生成的 32–128 字符密码。默认 SITE_ACCESS=private。若要允许免登录浏览，改为 public。不要提交 .env 或数据库。默认配置只向外开放 Caddy，由它设置转发地址，Java 端口不直接发布。
 
-## 启用千问推荐
+```bash
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=80 app
+```
 
-在 `.env` 中填写你自己的阿里云百炼 API Key，变量名是 `DASHSCOPE_API_KEY`。默认使用北京地域和 `qwen3.8-flash`。密钥属于其他地域时，请同时按百炼文档填写 `DASHSCOPE_BASE_URL`。如需更换兼容的千问模型，可填写 `DASHSCOPE_MODEL`。
+打开 `https://你的域名/admin` 登录。镜像使用 UID 1000，与原 Node 容器的数据目录权限一致。SQLite 默认位于 night_roost_data 卷中的 `/app/state/data/night-roost.sqlite`。外置片单可通过只读挂载或复制到卷内并设置 CATALOG_PATH，修改后重启。
 
-保存后，本地重启 `npm start`，Docker 部署运行 `docker compose up -d` 以载入新配置。页面显示「千问推荐」时已使用模型解释偏好。没有配置密钥或模型请求失败时，页面显示「站内标签匹配」。
+## 本地配置
+
+JAR 直接运行时默认监听 127.0.0.1:3000。自定义 HOST、PORT 时，请设置 PUBLIC_ORIGIN 为浏览器实际访问的完整来源，包含协议和非默认端口。仅本机支持明文 HTTP。TRUST_PROXY 仅在受信反代覆盖转发头且应用端口未直接暴露时设为 1。
+
+千问为可选项。在环境中设置 DASHSCOPE_API_KEY，按需设置 DASHSCOPE_BASE_URL 和 DASHSCOPE_MODEL。默认沿用旧版北京兼容接口及 qwen3.8-flash。启用后用户输入的推荐需求会发送给所配置的千问服务。未配置时只使用本地标签。
+
+## SQLite 在线备份
+
+在使用 SQLite 的容器内执行以下命令。备份文件必须使用新名称。裸机可用 `java -jar target/night-roost.jar backup 新文件.sqlite`，确保 DATABASE_PATH 指向实际数据库。Windows 启动脚本的本地库为 data/java-local.sqlite。
+
+```bash
+name="night-$(date -u +%Y%m%d-%H%M%S).sqlite"
+docker compose exec -T app java -jar /app/night-roost.jar backup "/tmp/$name"
+docker compose cp "app:/tmp/$name" "./$name"
+chmod 600 "./$name"
+```
+
+备份用 VACUUM INTO 创建一致性快照，只包含 SQLite。单独备份外部 JSON。恢复时先停止写入，保留当前数据库和对应的 -wal、-shm 文件。将备份放到新的独立路径，再修改 DATABASE_PATH，确认可读写后重新启动。
+
+## 切换到 MySQL 8.4
+
+准备空数据库，字符集 utf8mb4，使用专用数据库账号。首次建表需要建表权限。配置 MYSQL_URL（如 `jdbc:mysql://db.example.com:3306/night_roost?sslMode=VERIFY_IDENTITY`）、MYSQL_USER 和 MYSQL_PASSWORD。生产环境应配置受信任的服务器证书。留空 MYSQL_URL 即使用 SQLite。
+
+迁移前暂停写入，备份 SQLite。用 DATABASE_PATH 指向该备份，设置上述 MySQL 变量后运行一次命令。无需管理员密码，命令不会启动网站。
+
+```bash
+java -jar target/night-roost.jar import-mysql
+```
+
+若使用 Compose，在 .env 指定 MySQL 配置后，可执行 `docker compose run --rm --no-deps app import-mysql` 读取卷内旧库。迁移工具只读打开源文件，创建缺失的目标表，在事务中复制收录和打开记录。目标表已有记录时拒绝合并，失败时回滚数据写入，建表操作可能保留空表。核对命令输出的两项计数后用相同 MySQL 配置启动应用。MySQL 需单独备份，SQLite 备份命令不能用于 MySQL。

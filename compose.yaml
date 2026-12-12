@@ -10,10 +10,14 @@ services:
       DASHSCOPE_BASE_URL: "${DASHSCOPE_BASE_URL:-}"
       DASHSCOPE_MODEL: "${DASHSCOPE_MODEL:-}"
       TRUST_PROXY: "1"
+      CATALOG_PATH: "${CATALOG_PATH:-}"
+      MYSQL_URL: "${MYSQL_URL:-}"
+      MYSQL_USER: "${MYSQL_USER:-}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:-}"
     volumes:
       - night_roost_data:/app/state
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/healthz"]
       interval: 30s
       timeout: 4s
       retries: 3
